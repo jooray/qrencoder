@@ -48,7 +48,8 @@ The project page lives at <https://cypherpunk.today/qrencoder/>.
 
 ## Build and run
 
-Requires Flutter 3.47 or newer.
+Requires Flutter 3.47 or newer and a JDK that Android Gradle Plugin 9.1 supports — JDK 21 or
+25; Android Studio's bundled JDK is the easiest. JDK 27 fails inside AGP's `JdkImageTransform`.
 
 ```sh
 flutter pub get
@@ -70,6 +71,15 @@ Android release builds are signed with the publisher key at
 fails on purpose, rather than quietly producing a debug-signed APK. For a throwaway local test
 build use `flutter build apk --debug`, or set `allowDebugSigning=true` in
 `~/.gradle/gradle.properties` to get a debug-signed release APK (never publish that one).
+
+The Android build verifies the Gradle distribution (`distributionSha256Sum` in
+`android/gradle/wrapper/gradle-wrapper.properties`) and every resolved dependency against
+`android/gradle/verification-metadata.xml`. After changing a dependency or plugin version,
+regenerate the checksums and review the diff:
+
+```sh
+cd android && ./gradlew --write-verification-metadata sha256 assembleDebug assembleRelease
+```
 
 ### Building on macOS
 
