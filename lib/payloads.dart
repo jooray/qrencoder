@@ -259,7 +259,7 @@ String composePayload(PayloadType type, Map<String, String> values) {
       ].join('\r\n');
 
     case PayloadType.bitcoin:
-      final address = at('address');
+      final address = _bare(at('address'), 'bitcoin');
       if (address.isEmpty) return '';
       final query = <String>[
         if (_numeric(at('amount'))) 'amount=${at('amount')}',
@@ -273,10 +273,11 @@ String composePayload(PayloadType type, Map<String, String> values) {
     case PayloadType.lightning:
       final invoice = at('invoice').replaceAll(RegExp(r'\s'), '');
       if (invoice.isEmpty) return '';
-      return invoice.startsWith('lightning:') ? invoice : 'lightning:$invoice';
+      final bare = _bare(invoice, 'lightning');
+      return bare.isEmpty ? '' : 'lightning:$bare';
 
     case PayloadType.monero:
-      final address = at('address');
+      final address = _bare(at('address'), 'monero');
       if (address.isEmpty) return '';
       final query = <String>[
         if (_numeric(at('amount'))) 'tx_amount=${at('amount')}',
@@ -288,7 +289,7 @@ String composePayload(PayloadType type, Map<String, String> values) {
           : 'monero:$address?${query.join('&')}';
 
     case PayloadType.zcash:
-      final address = at('address');
+      final address = _bare(at('address'), 'zcash');
       if (address.isEmpty) return '';
       final memo = at('memo');
       final query = <String>[
@@ -299,13 +300,18 @@ String composePayload(PayloadType type, Map<String, String> values) {
       return query.isEmpty ? 'zcash:$address' : 'zcash:$address?${query.join('&')}';
 
     case PayloadType.evm:
-      final address = at('address');
+      final address = _bare(at('address'), 'ethereum');
       if (address.isEmpty) return '';
       final chain = at('chain');
       final base = chain.isEmpty ? 'ethereum:$address' : 'ethereum:$address@$chain';
       return _wei(at('value')) ? '$base?value=${at('value')}' : base;
   }
 }
+
+/// An address copied from a wallet often brings its scheme along, sometimes in
+/// capitals; the template adds its own.
+String _bare(String value, String scheme) =>
+    value.toLowerCase().startsWith('$scheme:') ? value.substring(scheme.length + 1) : value;
 
 /// Plain non-negative decimal: digits, optionally one fractional part. No
 /// signs, exponents, NaN or Infinity.

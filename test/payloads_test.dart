@@ -267,4 +267,15 @@ void main() {
       }
     });
   });
+
+  test('a pasted address brings its scheme only once', () {
+    String made(PayloadType type, String id, String typed) => composePayload(type, {id: typed});
+    expect(made(PayloadType.bitcoin, 'address', 'bitcoin:bc1qexample'), 'bitcoin:bc1qexample');
+    expect(made(PayloadType.bitcoin, 'address', 'BITCOIN:BC1QEXAMPLE'), 'bitcoin:BC1QEXAMPLE');
+    expect(made(PayloadType.monero, 'address', 'monero:4example'), 'monero:4example');
+    expect(made(PayloadType.zcash, 'address', 'zcash:u1example'), 'zcash:u1example');
+    expect(made(PayloadType.evm, 'address', 'ethereum:0x1'), 'ethereum:0x1');
+    expect(made(PayloadType.lightning, 'invoice', 'LIGHTNING:LNBC1XYZ'), 'lightning:LNBC1XYZ');
+    expect(made(PayloadType.bitcoin, 'address', 'bitcoin:'), '');
+  });
 }
