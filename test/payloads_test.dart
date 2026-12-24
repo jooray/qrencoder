@@ -194,4 +194,77 @@ void main() {
     expect(out, contains(r'SUMMARY:a\nEND:VEVENT'));
     expect(out, contains(r'DESCRIPTION:x\ny\nz'));
   });
+
+  group('calendar dates', () {
+    String stamp(String typed) {
+      final out = composePayload(PayloadType.calendar, {'summary': 'x', 'start': typed});
+      final line = out.split('\r\n').where((l) => l.startsWith('DTSTART:'));
+      return line.isEmpty ? '' : line.single.substring('DTSTART:'.length);
+    }
+
+    test('a one-digit hour is an hour, not ninety of them', () {
+      expect(stamp('2026-10-31 9:00'), '20261031T090000');
+      expect(stamp('2026-10-31 9'), '20261031T090000');
+    });
+
+    test('one-digit months and days are padded', () {
+      expect(stamp('2026-1-5 18:00'), '20260105T180000');
+    });
+
+    test('seconds keep the T between date and time', () {
+      expect(stamp('2026-10-31 18:00:30'), '20261031T180030');
+      expect(stamp('2026-10-31T18:00:30'), '20261031T180030');
+    });
+
+    test('a finished stamp passes through', () {
+      expect(stamp('20261031T180000'), '20261031T180000');
+      expect(stamp('20261031T180000Z'), '20261031T180000Z');
+    });
+
+    test('a time without a colon, or with a dot, is still a time', () {
+      expect(stamp('2026-10-31 1800'), '20261031T180000');
+      expect(stamp('202610311800'), '20261031T180000');
+      expect(stamp('20261031 1800'), '20261031T180000');
+      expect(stamp('31.10.2026 18.30'), '20261031T183000');
+    });
+
+    test('a bare date gets midnight', () {
+      expect(stamp('2026-10-31'), '20261031T000000');
+      expect(stamp('20261031'), '20261031T000000');
+    });
+
+    test('the day-first order of a dotted date is understood', () {
+      expect(stamp('31.10.2026 18:00'), '20261031T180000');
+      expect(stamp('31. 10. 2026 9:05'), '20261031T090500');
+    });
+
+    test('words around the date do not hide it', () {
+      expect(stamp('2026-10-31 at 18:00'), '20261031T180000');
+      expect(stamp('2026-10-31 18:00 CET'), '20261031T180000');
+      expect(stamp('Sat 2026-10-31 18:00'), '20261031T180000');
+      expect(stamp('2026-10-31 18h00'), '20261031T180000');
+      expect(stamp('2026-10-31 18h'), '20261031T180000');
+      expect(stamp('2026103118'), '20261031T180000');
+      expect(stamp('20261031 9:00'), '20261031T090000');
+    });
+
+    test('am and pm', () {
+      expect(stamp('2026-10-31 6pm'), '20261031T180000');
+      expect(stamp('2026-10-31 6:30 PM'), '20261031T183000');
+      expect(stamp('2026-10-31 12am'), '20261031T000000');
+      expect(stamp('2026-10-31 18pm'), '');
+    });
+
+    test('a time with an offset becomes UTC', () {
+      expect(stamp('2026-10-31T18:00:00.000Z'), '20261031T180000Z');
+      expect(stamp('2026-10-31T18:00:00+01:00'), '20261031T170000Z');
+      expect(stamp('2026-10-31T23:30:00-0500'), '20261101T043000Z');
+    });
+
+    test('something that is no date is left out, not made up', () {
+      for (final typed in ['2026', '2026-10', '2026-13-01', '2026-02-30', 'tomorrow', '2026-10-31 25:00', '10/31/2026', '2026-10-31 to 2026-11-02']) {
+        expect(stamp(typed), '', reason: typed);
+      }
+    });
+  });
 }

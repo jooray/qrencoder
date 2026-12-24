@@ -341,15 +341,45 @@ String _vcardEscape(String value) => value
 /// input inject extra vCard properties, so they are stripped.
 String _vcardLine(String value) => value.replaceAll(RegExp(r'[\r\n]+'), ' ').trim();
 
-/// "2026-10-31 18:00" → "20261031T180000". Anything already stamped passes
-/// through; a bare date gets midnight.
+/// "2026-10-31 18:00" → "20261031T180000". Finds a date, year first or day
+/// first, and the time after it if there is one ("9:00", "18.30", "6pm"); words
+/// around them are ignored. A time with an offset becomes UTC. What is not a
+/// real date gives nothing rather than a made-up one.
 String _icalDate(String raw) {
-  final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
-  if (digits.isEmpty) return '';
-  if (digits.length >= 14) return digits.substring(0, 14);
-  final date = digits.padRight(8, '0').substring(0, 8);
-  final clock = digits.length > 8
-      ? digits.substring(8).padRight(6, '0').substring(0, 6)
-      : '000000';
-  return '${date}T$clock';
+  final dayFirst = RegExp(r'(?<!\d)(\d{1,2})[-.]\s*(\d{1,2})[-.]\s*(\d{4})(?!\d)').firstMatch(raw);
+  final m = RegExp(r'(?<!\d)(\d{4})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})(?!\d)').firstMatch(raw) ??
+      dayFirst ??
+      RegExp(r'(?<!\d)(\d{4})(\d{2})(\d{2})').firstMatch(raw);
+  if (m == null) return '';
+  final rest = raw.substring(m.end);
+  final clock = RegExp(
+    r'^\D*?(\d{1,2})(?:[:.h]?(\d{2}))?(?:[:.]?(\d{2}))?(?:\.\d+)?h?(?![\d/])\s*(?:(z)\b|([ap])\.?m\b|([+-])(\d{2}):?(\d{2})\b)?(?![-/.:]\d)',
+    caseSensitive: false,
+  ).firstMatch(rest);
+  // Digits that make no time, such as a second date: nothing to guess from.
+  if (clock == null && rest.contains(RegExp(r'\d'))) return '';
+
+  int at(RegExpMatch? match, int group) => int.parse(match?.group(group) ?? '0');
+  final flipped = identical(m, dayFirst);
+  final year = at(m, flipped ? 3 : 1), month = at(m, 2), day = at(m, flipped ? 1 : 3);
+  var hour = at(clock, 1);
+  final minute = at(clock, 2), second = at(clock, 3);
+  final half = clock?.group(5)?.toLowerCase();
+  if (half != null) {
+    if (hour < 1 || hour > 12) return '';
+    hour = hour % 12 + (half == 'p' ? 12 : 0);
+  }
+  if (hour > 23 || minute > 59 || second > 59) return '';
+  var when = DateTime.utc(year, month, day, hour, minute, second);
+  // DateTime rolls 31 February over into March; a date that moved was none.
+  if (when.month != month || when.day != day) return '';
+  final sign = clock?.group(6);
+  if (sign != null) {
+    final offset = Duration(hours: at(clock, 7), minutes: at(clock, 8));
+    when = sign == '+' ? when.subtract(offset) : when.add(offset);
+  }
+  final utc = sign != null || clock?.group(4) != null;
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${when.year.toString().padLeft(4, '0')}${two(when.month)}${two(when.day)}'
+      'T${two(when.hour)}${two(when.minute)}${two(when.second)}${utc ? 'Z' : ''}';
 }
