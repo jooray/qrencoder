@@ -3,10 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QREncoder — every module a whole pixel</title>
-<meta name="description" content="A local-only QR generator for macOS, Linux and Android. Live redraw on every keystroke, three symbol styles, integer module scale, and nothing sent anywhere.">
+<title>QREncoder: every module a whole pixel</title>
+<meta name="description" content="A QR code generator for macOS, Linux and Android that works offline. The code redraws as you type, comes in three styles, and every module is a whole number of pixels.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://cypherpunk.today/qrencoder/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cypherpunk.today/qrencoder/">
+<meta property="og:title" content="QREncoder: every module a whole pixel">
+<meta property="og:description" content="A QR code generator for macOS, Linux and Android that works offline. The code redraws as you type, comes in three styles, and every module is a whole number of pixels.">
+<meta property="og:image" content="https://cypherpunk.today/qrencoder/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
@@ -29,7 +37,7 @@
 <section class="hero">
   <div class="hero-copy">
     <h1>Every module<br>a whole pixel.</h1>
-    <p class="lede">A local-only QR generator for macOS, Linux and Android. Type or paste, or compose a Wi-Fi record, a vCard, a BIP 21 URI — the symbol is already there, with no Generate button and no network call.</p>
+    <p class="lede">A QR generator for macOS, Linux and Android that never uses the network. Type or paste text, or fill in a form for a Wi-Fi network, a contact or a Bitcoin payment. The code redraws as you type, so there is no Generate button.</p>
     <div class="actions">
       <a class="btn" href="https://github.com/jooray/qrencoder/releases">Download</a>
       <a class="btn ghost" href="#styles">Three styles</a>
@@ -38,20 +46,20 @@
   <figure class="shot">
     <img src="img/editor.png" width="1440" height="900" loading="eager"
          alt="QREncoder’s editor: the payload type TEXT at the top left with a Change key, a payload field, error correction, ink and style controls, the encoded symbol on a white plate in the centre, and modules, contrast, export size and scale in the right margin.">
-    <figcaption><span>Fig. 1</span> A Wi-Fi string typed as text, at error correction Q — 41 × 41 modules, 392 px export.</figcaption>
+    <figcaption><span>Fig. 1</span> A Wi-Fi string typed as text, at error correction Q: 41 × 41 modules, 392 px export.</figcaption>
   </figure>
 </section>
 
 <section class="specs" aria-label="At a glance">
-  <div class="spec"><b>14</b><span>PAYLOADS, TYPED NOT PASTED</span></div>
+  <div class="spec"><b>14</b><span>PAYLOAD TYPES</span></div>
   <div class="spec"><b>3</b><span>SYMBOL STYLES</span></div>
   <div class="spec"><b>0</b><span>NETWORK CALLS AT RUNTIME</span></div>
   <div class="spec"><b>4</b><span>MODULE QUIET ZONE, IN EVERY EXPORT</span></div>
 </section>
 
 <section id="styles" class="styles">
-  <h2 class="section-title">One matrix, three hands</h2>
-  <p class="section-intro">The same encoded data, drawn three ways. Preview, style chip and exported PNG all come from one painting routine, so a style cannot look one way on screen and another in the file.</p>
+  <h2 class="section-title">Three styles of the same code</h2>
+  <p class="section-intro">The preview, the style buttons and the exported PNG all use the same drawing code, so the file looks the way it does on screen.</p>
 
   <ol class="style-grid">
     <li>
@@ -70,7 +78,7 @@
         <figcaption><span>Fig. 3</span> Standard</figcaption>
       </figure>
       <h3>Standard</h3>
-      <p>Squares, edge to edge, with nothing between them. The flattest and highest-contrast of the three.</p>
+      <p>Plain squares, edge to edge. The flattest of the three, with the highest contrast.</p>
     </li>
     <li>
       <figure>
@@ -79,7 +87,7 @@
         <figcaption><span>Fig. 4</span> Liquid</figcaption>
       </figure>
       <h3>Liquid</h3>
-      <p>Modules merge along shared edges, singletons become dots, and the three finder eyes stay unmistakably eyes.</p>
+      <p>Neighbouring modules merge, single ones become dots, and the three finder eyes stay easy to recognise.</p>
     </li>
   </ol>
 
@@ -89,14 +97,14 @@
 <section id="pixels" class="pixels">
   <div class="pixels-copy">
     <h2 class="section-title light">Why whole pixels</h2>
-    <p class="big">A QR code is a bitmap, not a picture.</p>
-    <p>Scale it by 1.37 and every edge blurs; the scanner has to guess where a module ends. QREncoder only ever multiplies — a module is 8 px wide or 16, never 11.4. The grid you see in the preview is the grid that ships.</p>
+    <p class="big">Every module is a whole number of pixels.</p>
+    <p>A QR code is a bitmap. Scale it by 1.37 and every edge blurs, so the scanner has to guess where a module ends. QREncoder scales by whole numbers only: a module is 8 px wide or 16, never 11.4. The file has the same grid as the preview.</p>
     <p class="mono-note">EXPORT = (MODULES + 8) × SCALE</p>
   </div>
   <figure class="grid-fig">
     <img src="img/grid.png" width="400" height="400" loading="lazy"
          alt="The exported PNG of a Wi-Fi symbol: the complete code, every module a solid block eight pixels wide, with its four-module white quiet zone intact.">
-    <figcaption><span>Fig. 5</span> The file itself — 41 × 41 modules, 8 px each, quiet zone included.</figcaption>
+    <figcaption><span>Fig. 5</span> The exported file: 41 × 41 modules, 8 px each, quiet zone included.</figcaption>
   </figure>
 </section>
 
@@ -107,7 +115,7 @@
     <figure>
       <img src="img/empty.png" width="1440" height="900" loading="lazy"
            alt="The empty editor: a payload field holding the words Type or paste, the error-correction keys L M Q H with Q selected, four ink swatches, the module-scale ladder, three style chips, and an empty square plate.">
-      <figcaption><span>Fig. 6</span> Before the first keystroke — the plate waits, sized to the standard.</figcaption>
+      <figcaption><span>Fig. 6</span> The empty editor, before you type anything.</figcaption>
     </figure>
     <figure>
       <img src="img/dark.png" width="1440" height="900" loading="lazy"
@@ -127,7 +135,7 @@
     <figure class="narrow">
       <img src="img/phone.png" width="780" height="1688" loading="lazy"
            alt="The editor at phone width: payload field, then the symbol, then error correction, ink, module scale and style controls, with Copy Image and Save PNG pinned to the bottom.">
-      <figcaption><span>Fig. 10</span> Phone width — the symbol sits directly under the payload.</figcaption>
+      <figcaption><span>Fig. 10</span> Phone width: the symbol sits directly under the payload.</figcaption>
     </figure>
     <figure class="narrow">
       <img src="img/phone-wifi.png" width="780" height="1688" loading="lazy"
@@ -139,7 +147,7 @@
 
 <section id="payloads" class="payloads">
   <h2 class="section-title">Fourteen payloads</h2>
-  <p class="section-intro">Each payload is a short form that composes its own string, with the result always shown underneath. A Wi-Fi record, a vCard, a BIP 21 URI and an EIP-681 call are built from their parts, not pasted as opaque text.</p>
+  <p class="section-intro">Each payload type is a short form. You fill in the parts of a Wi-Fi record, a vCard, a BIP 21 URI or an EIP-681 call, and the app builds the string and shows it underneath.</p>
   <p class="section-intro">On Android the app is also a share target: share a link from any app and it opens with the symbol already drawn. A fresh launch always starts on Text, with the caret in the box.</p>
 
   <ul class="tpl">
@@ -161,8 +169,8 @@
 </section>
 
 <section id="privacy" class="privacy">
-  <h2 class="section-title">Privacy is the architecture</h2>
-  <p class="statement">The Wi-Fi password you type never reaches a socket, a log or a database — because there is no server to reach.</p>
+  <h2 class="section-title">Privacy</h2>
+  <p class="statement">The Wi-Fi password you type is not sent, logged or saved anywhere. There is no server behind the app.</p>
   <div class="privacy-grid">
     <div><h4>SENT</h4><p>Nothing. The app makes no network requests at all. If you tap the optional Support note, your own browser opens a page; the app sends nothing.</p></div>
     <div><h4>STORED</h4><p>Your last error-correction level, ink, scale, style and theme, and a small counter for the Support note. Never the payload.</p></div>
@@ -173,7 +181,7 @@
 <section id="build" class="build">
   <div class="build-copy">
     <h2 class="section-title">Get it</h2>
-    <p>Signed builds for macOS and Android ship from these channels. Linux builds from source.</p>
+    <p>A signed APK for Android and an unsigned DMG for macOS ship from these channels. Linux builds from source.</p>
     <ul class="channels">
       <li>
         <a href="https://github.com/jooray/qrencoder/releases">
@@ -194,7 +202,7 @@
         </a>
       </li>
     </ul>
-    <p class="muted">Signed with the same Android publisher key everywhere — certificate SHA-256 <span class="hash">79750fb4…a20b3a24d</span>. You need Flutter 3.47 or newer to build; the macOS window opens at 1440 × 900, and payloads can also arrive on the command line.</p>
+    <p class="muted">The Android APK is signed with the same key in every channel, certificate SHA-256 <span class="hash">79750fb4…a20b3a24d</span>. You need Flutter 3.47 or newer to build; the macOS window opens at 1440 × 900, and payloads can also arrive on the command line.</p>
   </div>
   <div class="build-code">
 <pre><code>flutter pub get
@@ -210,7 +218,7 @@ flutter build apk --release</code></pre>
 
 <section class="note">
   <h2 class="section-title">About this build</h2>
-  <p>QREncoder 1.1.0 was built by an agent running on free tokens — DeepSeek 4.1 Flash on its free tier — with nothing paid anywhere in the loop. It is not a demo: it is the QR generator its author uses, replacing a Mac app that is no longer maintained.</p>
+  <p>QREncoder 1.1.0 was built by an agent running on free tokens (DeepSeek 4.1 Flash on its free tier), and nothing in the process was paid for. Its author uses it as his QR generator, in place of a Mac app that is no longer maintained.</p>
   <p>The experiment, its numbers, and the rougher first build from a pool of free models are written up in <a href="https://juraj.bednar.io/en/blog-en/2026/10/31/token-poverty-can-you-use-freely-available-ai-to-do-productive-work/">Token poverty: can you use freely available AI to do productive work?</a> · <a href="https://juraj.bednar.io/blog/2026/10/31/tokenova-chudoba-da-sa-s-volne-dostupnou-ai-robit-produktivna-praca/">slovenská verzia</a>.</p>
 </section>
 
@@ -219,7 +227,7 @@ flutter build apk --release</code></pre>
 <footer>
   <div class="foot-left">
     <b>QRENCODER</b>
-    <span>v1.1 · macOS, Linux, Android</span>
+    <span>v1.2.0 · macOS, Linux, Android</span>
   </div>
   <div class="foot-right">
     <span>Runs entirely on your machine.</span>

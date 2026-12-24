@@ -50,6 +50,7 @@
   --on-inverse: #f5f3ee;
   --inverse-soft: rgba(245, 243, 238, 0.78);
   --inverse-hair: rgba(245, 243, 238, 0.3);
+  --inverse-accent: var(--accent);
   --mono: 'Courier Prime', ui-monospace, monospace;
   --sans: 'Barlow', system-ui, sans-serif;
   --pixel: 'Silkscreen', var(--mono);
@@ -68,6 +69,8 @@
     --on-inverse: #111110;
     --inverse-soft: rgba(17, 17, 16, 0.8);
     --inverse-hair: rgba(17, 17, 16, 0.28);
+    /* The block turns cream at night, where lime cannot be read. */
+    --inverse-accent: var(--on-inverse);
   }
 }
 
@@ -343,7 +346,7 @@ figcaption span {
   font-size: clamp(20px, 2.4vw, 30px);
   line-height: 1.35;
   margin: 0 0 22px;
-  color: var(--accent);
+  color: var(--inverse-accent);
 }
 
 .pixels p {
@@ -559,9 +562,6 @@ figcaption span {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .hash {
@@ -643,7 +643,6 @@ footer {
   .spec { border-right: 0; border-bottom: 1px solid var(--hair); }
   .style-grid li { display: flex; flex-direction: column; }
   .channels a { grid-template-columns: 1fr; gap: 3px; }
-  .channels .det { white-space: normal; }
   .style-grid img { width: 100%; }
   .tpl li {
     grid-template-columns: minmax(0, 1fr) auto;
